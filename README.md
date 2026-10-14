@@ -1,5 +1,8 @@
 # candori
 
+[![CI](https://github.com/langnic/candori/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/langnic/candori/actions/workflows/ci.yml)
+
+
 Candori is a progressive-web app that lets users play improv games with AI as their partner.
 Currently in testing and supporting a single game: one-word story.
 
