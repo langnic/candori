@@ -1,5 +1,5 @@
 import { getClient, noThinking, storyModel } from "./_lib/anthropic.js";
-import {messagesFromStoryWords, oneMessageFromStoryWords, STORY_SYSTEM} from "./_lib/prompts.js";
+import {messagesFromStoryWords, STORY_SYSTEM} from "./_lib/prompts.js";
 import { extractStoryWord } from "./_lib/validate.js";
 import { rejectForeignOrigin } from "./_lib/origin.js";
 

@@ -19,7 +19,7 @@ export function Home({ onBegin }: { onBegin: () => void }) {
     <IntroPage
       title={
         <>
-          Don't overthink.
+          Don&apos;t overthink.
           <br />
           Type.
         </>
