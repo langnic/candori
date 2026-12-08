@@ -15,19 +15,16 @@ import { useSessionStore } from "../state/sessionStore";
 import { useStreakStore } from "../state/streakStore";
 
 const MAX_WORDS = 500;
-const OPENERS = ["The", "Once", "Nobody", "Yesterday", "Somewhere", "She", "He", "Every"];
 // Ends the story. Alone: accept it as already finished, ending on the last
 // (AI) word. Appended to a word: submit that word and end immediately, no
 // AI turn follows. Reserved — see api/_lib/validate.ts's STORY_STOP_CHAR.
 const STOP_CHAR = "~";
 
 export function OneWordStory({ onContinue }: { onContinue: () => void }) {
-  const [words, setWords] = useState<StoryWord[]>(
-    () =>
-      useSessionStore.getState().story ?? [
-        { text: OPENERS[Math.floor(Math.random() * OPENERS.length)], by: "ai" },
-      ],
-  );
+  const [words, setWords] = useState<StoryWord[]>(() => useSessionStore.getState().story ?? []);
+  // A fresh story begins with a choice: the player writes the first word, or
+  // the AI does. Once anything is on the page the choice is behind us.
+  const [choosing, setChoosing] = useState(() => words.length === 0);
   const [input, setInput] = useState("");
   const [heat, setHeat] = useState(0);
   const [waiting, setWaiting] = useState(false);
@@ -47,7 +44,8 @@ export function OneWordStory({ onContinue }: { onContinue: () => void }) {
     doneRef.current = true;
     setDone(true);
     useSessionStore.getState().clearStory();
-    if (finalWords.length <= 1) {   // revise once user can write the first word
+    // Nothing worth keeping: an empty story, or a single word.
+    if (finalWords.length <= 1) {
         onContinue();
         return;
     }
@@ -109,10 +107,13 @@ export function OneWordStory({ onContinue }: { onContinue: () => void }) {
   };
 
   // Persist the unfinished story on every change (never the pending
-  // placeholder), so the player can come back and continue it.
+  // placeholder), so the player can come back and continue it. An empty story
+  // isn't saved, so coming back to it offers the who-starts choice again.
   useEffect(() => {
     if (doneRef.current) return;
-    useSessionStore.getState().setStory(words.filter((w) => !w.pending));
+    const saved = words.filter((w) => !w.pending);
+    if (saved.length === 0) useSessionStore.getState().clearStory();
+    else useSessionStore.getState().setStory(saved);
   }, [words]);
 
   // A restored story that ends on the player's word is still waiting for the
@@ -121,7 +122,7 @@ export function OneWordStory({ onContinue }: { onContinue: () => void }) {
   useEffect(() => {
     if (resumedRef.current) return;
     resumedRef.current = true;
-    if (words[words.length - 1].by === "user") askAi(words, MIN_DELAY_MS);
+    if (words.at(-1)?.by === "user") askAi(words, MIN_DELAY_MS);
   }, []);
 
   useEffect(() => {
@@ -213,14 +214,47 @@ export function OneWordStory({ onContinue }: { onContinue: () => void }) {
       }
       bodyRef={storyBoxRef}
       footer={
-        <ScreenFooter style={{ paddingBottom: 12 }}>
-          <GlowSurface heat={heat} style={{ padding: "18px 20px" }}>
-            <TextInput placeholder="one word" value={input} onChange={type} onSubmit={submit} autoFocus />
-          </GlowSurface>
-        </ScreenFooter>
+        // No input behind the who-starts dialog: it mounts once the choice is
+        // made, so its autoFocus lands after the dialog closes.
+        choosing ? null : (
+          <ScreenFooter style={{ paddingBottom: 12 }}>
+            <GlowSurface heat={heat} style={{ padding: "18px 20px" }}>
+              <TextInput
+                placeholder={words.length === 0 ? "the first word" : "one word"}
+                value={input}
+                onChange={type}
+                onSubmit={submit}
+                autoFocus
+              />
+            </GlowSurface>
+          </ScreenFooter>
+        )
       }
     >
-      <StoryText words={words} cursor />
+      <StoryText words={words} cursor={!choosing} />
+      {choosing ? (
+        <Modal label="Who writes the first word?">
+          <div style={{ font: "var(--type-body)", color: "var(--ink)", textAlign: "center" }}>
+            Who writes the first word?
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, alignSelf: "stretch" }}>
+            <Button size="lg" variant="primary" fullWidth autoFocus onClick={() => setChoosing(false)}>
+              I’ll start
+            </Button>
+            <Button
+              size="lg"
+              variant="ghost"
+              fullWidth
+              onClick={() => {
+                setChoosing(false);
+                askAi([], MIN_DELAY_MS);
+              }}
+            >
+              AI starts
+            </Button>
+          </div>
+        </Modal>
+      ) : null}
       {error ? (
         <Modal label="The AI didn’t answer">
           <div style={{ font: "var(--type-body)", color: "var(--ink)", textAlign: "justify" }}>

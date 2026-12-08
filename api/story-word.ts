@@ -16,7 +16,8 @@ const MAX_WORD_LENGTH = 40;
 
 
 function validWords(input: unknown): StoryWordInput[] | null {
-  if (!Array.isArray(input) || input.length === 0 || input.length > MAX_STORY_LENGTH) return null;
+  // Empty is valid: the player asked the AI to write the first word.
+  if (!Array.isArray(input) || input.length > MAX_STORY_LENGTH) return null;
   const words: StoryWordInput[] = [];
   for (const w of input) {
     if (typeof w !== "object" || w === null) return null;

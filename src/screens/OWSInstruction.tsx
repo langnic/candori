@@ -6,7 +6,8 @@ const TEXT = `A one-word story is – you guessed it – a story that is created
     There isn't much that you need to know about how to
     play one-word story, other than that you shouldn't think ahead too much. Instead, accept your partner's (AI's) 
      contribution and write the next word that makes grammatical sense. The emergent beauty of a one-word story
-     comes from the collaboration of multiple minds (organic or not) and dealing with the unexpected. Type "~" to end the
+     comes from the collaboration of multiple minds (organic or not) and dealing with the unexpected. You can write
+     the first word yourself or let the AI begin. Type "~" to end the
 story on the last word typed by AI, or "last-word.~" to end it on your last word.`;
 
 export function OWSInstruction({ onContinue }: { onContinue: () => void }) {

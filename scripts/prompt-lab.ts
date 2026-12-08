@@ -41,7 +41,6 @@ function parseArgs(): Args {
   };
 }
 
-const STORY_OPENERS = ["The", "Once", "Nobody", "Yesterday", "Somewhere"];
 const ASSOC_STARTERS = ["river", "clock", "salt", "window", "thread"];
 
 async function nextWord(
@@ -62,9 +61,13 @@ async function nextWord(
 }
 
 async function runStory(client: Anthropic, model: string, turns: number) {
-  const words: { text: string; by: "user" | "ai" }[] = [
-    { text: STORY_OPENERS[Math.floor(Math.random() * STORY_OPENERS.length)], by: "ai" },
-  ];
+  // The AI writes the first word, as when the player picks "AI starts".
+  const opener = await nextWord(client, model, STORY_SYSTEM, oneMessageFromStoryWords([]), extractStoryWord);
+  if (!opener) {
+    console.log(`[story · ${model}]\n  [no valid opening word returned]`);
+    return;
+  }
+  const words: { text: string; by: "user" | "ai" }[] = [{ text: opener, by: "ai" }];
   console.log(`[story · ${model}]`);
   process.stdout.write(words[0].text);
   for (let i = 0; i < turns; i += 1) {

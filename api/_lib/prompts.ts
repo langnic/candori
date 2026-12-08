@@ -145,11 +145,19 @@ Play.`
 // Performance needs to be tested and might depend on model.
 
 export function oneMessageFromStoryWords(words: { text: string; by: string }[]): { role: "user", content: string } {
+  if (words.length === 0) return { role: "user", content: "The story is empty. Write its first word:" };
   return { role: "user", content: `Story so far:\n${words.map((w) => w.text).join(" ")}\n\nYour next single word:`};
 }
 
+/**
+ * Sent as the opening user turn when the AI writes the story's first word, so
+ * the transcript still starts with the user and the model knows it begins.
+ */
+export const STORY_KICKOFF = "(The player asks you to begin. Write the first word of the story.)";
+
 export function messagesFromStoryWords(words: { text: string; by: string }[]): { role: "user" | "assistant", content: string }[] {
-  return words.map((w) => ({ role: (w.by === "user" ? "user" : "assistant"), content: w.text }));
+  const turns = words.map((w) => ({ role: (w.by === "user" ? "user" as const : "assistant" as const), content: w.text }));
+  return words[0]?.by === "user" ? turns : [{ role: "user", content: STORY_KICKOFF }, ...turns];
 }
 
 export function associationUserMessage(word: string): {role: "user" | "assistant", content: string} {
